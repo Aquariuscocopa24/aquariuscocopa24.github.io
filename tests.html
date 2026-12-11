@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Winning Factor tests</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:720px;margin:32px auto;padding:0 16px}li{margin:4px 0}.fail{color:#b00020;font-weight:700}</style>
+</head>
+<body>
+<h1 id="sum">Running tests</h1>
+<ul id="out"></ul>
+<script src="data/history.js"></script>
+<script src="data/snapshot.js"></script>
+<script src="data/games.js"></script>
+<script src="js/model.js"></script>
+<script>
+{
+  const results = [];
+  const test = (name, fn) => { try { fn(); results.push([true, name]); } catch (e) { results.push([false, name + ': ' + e.message]); } };
+  const near = (a, b, tol = 1e-9) => { if (!(Math.abs(a - b) <= tol)) throw new Error(`expected ${b}, got ${a}`); };
+
+  test('Linear solver gets a known answer', () => {
+    const x = WF.solve([[2, 1], [1, 3]], [5, 10]); near(x[0], 1); near(x[1], 3);
+  });
+  test('Regression recovers coefficients it was built from', () => {
+    const X = [[1, 2], [2, 1], [3, 5], [4, 1], [5, 2]]; const b = WF.ols(X, X.map((r) => 3 * r[0] - 2 * r[1])); near(b[0], 3, 1e-8); near(b[1], -2, 1e-8);
+  });
+  test('Four Factors match a hand calculation', () => {
+    const f = WF.fourFactors({ fgm: 40, fga: 80, tpm: 10, ftm: 20, fta: 25, orb: 10, tov: 11, drb: 30, oFgm: 1, oFga: 1, oTpm: 0, oFtm: 0, oFta: 0, oOrb: 10, oDrb: 30, oTov: 0 });
+    near(f.own.efg, 45 / 80); near(f.own.tov, 11 / 102); near(f.own.orb, 0.25); near(f.own.ftr, 0.25); near(f.opp.orb, 0.25);
+  });
+  const hist = WF.prepare(WF.toObjects(WF_HISTORY)), now = WF.prepare(WF.toObjects(WF_SNAPSHOT)), coef = WF.fit(hist);
+  test('Games played equal wins plus losses for every team-season', () => {
+    for (const r of [...hist, ...now]) near(r.w + r.l, r.gp);
+  });
+  test('Points equal 2 x FG + 3P + FT for every team-season', () => {
+    for (const r of [...hist, ...now]) { near(2 * r.fgm + r.tpm + r.ftm, r.pts); near(2 * r.oFgm + r.oTpm + r.oFtm, r.oPts); }
+  });
+  test('Every factor helps a team win', () => { for (const f of WF.FACTORS) if (coef[f] <= 0) throw new Error(f + ' is ' + coef[f]); });
+  test('The eight parts add up to the Winning Factor', () => {
+    for (const r of now.map((t) => WF.rate(coef, t))) near(41 + r.offenseTotal + r.defenseTotal, r.wf, 1e-9);
+  });
+  test('Expected wins average out to .500 in every season', () => {
+    for (const s of new Set(hist.map((r) => r.season))) near(WF.mean(hist.filter((r) => r.season === s).map((r) => WF.expectedPct(coef, r))), 0.5, 0.01);
+  });
+  test('Win probabilities are symmetric on a neutral floor', () => {
+    const m = { homeEdge: 0.3, slope: 0.05 }; near(WF.winProb(m, 10, 0) + WF.winProb(m, -10, 0), 1); near(WF.winProb(m, 0, 0), 0.5);
+  });
+  document.getElementById('sum').textContent = `${results.filter((r) => r[0]).length} of ${results.length} tests pass`;
+  for (const [ok, name] of results) { const li = document.createElement('li'); li.textContent = (ok ? 'Pass: ' : 'Fail: ') + name; if (!ok) li.className = 'fail'; document.getElementById('out').append(li); }
+}
+</script>
+</body>
+</html>
