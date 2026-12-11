@@ -368,9 +368,29 @@
     if (!S.paired) { S.home = S.teams[0].id; S.away = S.teams[1].id; }
     const options = [...S.teams].sort((a, b) => nameOf(a.id).name.localeCompare(nameOf(b.id).name)).map((t) => `<option value="${t.id}">${esc(nameOf(t.id).name)}</option>`).join('');
     for (const id of ['teamPick', 'home', 'away']) $(id).innerHTML = options;
-    const when = new Date(data.taken), name = seasonName(S.teams[0].season);
-    $('status').textContent = data.live ? `${name}, live as of ${when.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` : `${name}, stats saved ${when.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+    showStatus();
     drawHero(); drawTable(); drawTeam(); drawVersus(); drawSlate();
+  }
+  function showStatus() {
+    const when = new Date(S.data.taken), count = S.teams.reduce((s, t) => s + t.gp, 0) / 2;
+    const stamp = S.data.live ? `live at ${when.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` : `saved ${when.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+    $('status').textContent = `${seasonName(S.teams[0].season)}, ${Math.round(count).toLocaleString('en-US')} games, ${stamp}`;
+  }
+
+  // Keep up with games: check again every five minutes while the page is on screen, and when
+  // someone comes back to it. A failed check leaves the last good numbers in place.
+  const EVERY = 5 * 60 * 1000;
+  let checked = 0, checking = false;
+  async function refresh() {
+    if (checking || document.hidden || Date.now() - checked < EVERY - 1000) return;
+    checking = true; checked = Date.now();
+    const [stats, slate] = await Promise.allSettled([WF_LIVE.current(), WF_LIVE.games()]);
+    checking = false;
+    if (slate.status === 'fulfilled' && JSON.stringify(slate.value) !== JSON.stringify(S.slate)) { S.slate = slate.value; drawSlate(); }
+    if (stats.status === 'fulfilled') {
+      const same = S.data.live && JSON.stringify(stats.value.rows) === JSON.stringify(S.data.rows);
+      if (same) { S.data.taken = stats.value.taken; showStatus(); } else use(stats.value);
+    } else console.info('Keeping the stats already shown:', stats.reason.message);
   }
 
   const me = window.WF_CONFIG || {}, web = (u) => /^https?:\/\//.test(u || '');
@@ -383,8 +403,9 @@
   segmented('side', [['net', 'Both'], ['offense', 'Offense'], ['defense', 'Defense']], 'side');
   use({ ...WF_SNAPSHOT, live: false });
   drawModel();
-  WF_LIVE.current().then(use).catch((e) => console.info('Using saved stats:', e.message));
-  WF_LIVE.games().then((g) => { S.slate = g; drawSlate(); }).catch((e) => console.info('No live schedule:', e.message));
+  refresh();
+  setInterval(refresh, EVERY);
+  document.addEventListener('visibilitychange', refresh);
 
   let width = innerWidth;
   const onSize = new ResizeObserver(() => { if (innerWidth !== width) { width = innerWidth; drawCourt(); drawTrend(); drawFit(); } });
