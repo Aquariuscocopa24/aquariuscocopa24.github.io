@@ -52,8 +52,8 @@
   const old = people.filter((p) => p.season < now[0].season), learned = WF_PLAYER.learn(old, hist, coef), rated = WF_PLAYER.rate(learned, people, all, coef);
   test('Player rates match a hand calculation', () => {
     // 24 of 48 minutes on a team with 100 possessions is 50 possessions on the floor.
-    const r = WF_PLAYER.rates({ min: 24, pts: 15, fga: 10, fta: 0, tov: 1, reb: 5, ast: 4, stl: 1, blk: 1, pf: 2 }, { gp: 1, fga: 95, fta: 0, tov: 15, orb: 10 }, { pointsPerShot: 1.1, tov: 10, reb: 50, ast: 25, stl: 10, blk: 5, pf: 20 });
-    near(r.sc, 8); near(r.tov, 0); near(r.reb, 0); near(r.ast, 3); near(r.stl, 0); near(r.blk, 1); near(r.pf, 0);
+    const r = WF_PLAYER.rates({ min: 24, pts: 15, fga: 10, fta: 0, tov: 1, reb: 5, ast: 4, stl: 1, blk: 1, pf: 2 }, { gp: 1, fga: 95, fta: 0, tov: 15, orb: 10 }, { pts: 110, pointsPerShot: 1.1, tov: 10, reb: 50, ast: 25, stl: 10, blk: 5, pf: 20 });
+    near(r.sc, 8); near(r.pts, 8); near(r.tov, 0); near(r.reb, 0); near(r.ast, 3); near(r.stl, 0); near(r.blk, 1); near(r.pf, 0);
   });
   test('Every roster adds up to its team Winning Factor, in all 24 seasons and this one', () => {
     const sum = {}; for (const p of rated) sum[p.season + '-' + p.team] = (sum[p.season + '-' + p.team] || 0) + p.wf;
@@ -68,6 +68,18 @@
       const roster = rated.filter((p) => p.season === t.season && p.team === t.id), wf = 82 * WF.expectedPct(coef, t), best = roster.reduce((a, b) => (b.wf - b.minutes > a.wf - a.minutes ? b : a));
       near(WF_PLAYER.without(wf, roster, new Set()), wf); if (!(WF_PLAYER.without(wf, roster, new Set([best.id])) < wf)) throw new Error(t.abbr);
     }
+  });
+  test('Beat the model: the model scores 100, no stats score 0, and points alone score in between', () => {
+    near(WF_PLAYER.grade(learned, learned.beta).score, 100); near(WF_PLAYER.grade(learned, {}).score, 0);
+    const pts = WF_PLAYER.grade(learned, { pts: 1 }).score; if (!(pts > 0 && pts < 100)) throw new Error('points alone score ' + pts);
+  });
+  test('Beat the model: only the balance between stats matters, and backward formulas score 0', () => {
+    const w = { pts: 1, reb: 2, ast: 3, stl: 4 }, twice = Object.fromEntries(Object.entries(w).map(([k, v]) => [k, 2 * v])), back = Object.fromEntries(Object.entries(w).map(([k, v]) => [k, -v]));
+    near(WF_PLAYER.grade(learned, w).miss, WF_PLAYER.grade(learned, twice).miss, 1e-9); near(WF_PLAYER.grade(learned, back).score, 0);
+  });
+  test('Beat the model: rosters still add up to their team under any formula', () => {
+    const mine = WF_PLAYER.rate(WF_PLAYER.grade(learned, { pts: 1, ast: 2 }), people, now, coef);
+    for (const t of now) near(mine.filter((p) => p.team === t.id).reduce((s, p) => s + p.wf, 0), 82 * WF.expectedPct(coef, t), 1e-6);
   });
   document.getElementById('sum').textContent = `${results.filter((r) => r[0]).length} of ${results.length} tests pass`;
   for (const [ok, name] of results) { const li = document.createElement('li'); li.textContent = (ok ? 'Pass: ' : 'Fail: ') + name; if (!ok) li.className = 'fail'; document.getElementById('out').append(li); }

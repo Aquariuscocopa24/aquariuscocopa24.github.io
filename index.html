@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=2">
+<link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
 
@@ -29,10 +29,12 @@
     <nav aria-label="Sections">
       <a class="brand" href="#top">Winning Factor</a>
       <div class="links scroll">
+        <a href="#beat">Beat the model</a>
         <a href="#players">Players</a>
         <a href="#rankings">Teams</a>
         <a href="#matchups">Matchups</a>
         <a href="#model">How it works</a>
+        <a href="about.html">About</a>
       </div>
       <p id="status" role="status">Loading stats</p>
     </nav>
@@ -47,12 +49,42 @@
       <figure class="court">
         <figcaption>Each dot is a team. The closer to the top right, the better. Select one to open it.</figcaption>
         <svg id="court" role="group" aria-label="All 30 teams plotted on a basketball court by wins added on offense and on defense"></svg>
+        <div class="cta"><p><strong>Think you know what wins games?</strong> Build your own formula and test it on real NBA teams.</p><a class="go" href="#beat">Beat the model</a></div>
       </figure>
     </div>
   </div>
 </header>
 
 <main>
+  <section class="band tint" id="beat">
+    <div class="wrap">
+      <h2>Beat the model</h2>
+      <p class="intro" id="beatIntro"></p>
+      <div class="two">
+        <div>
+          <h3>How much should one more per game be worth?</h3>
+          <div class="seg-row" id="presets"></div>
+          <div id="dials"></div>
+          <p class="mini" aria-hidden="true"><span>Your score <b id="miniScore"></b></span><span>Model 100</span></p>
+        </div>
+        <div>
+          <h3>Your score</h3>
+          <div class="result">
+            <p class="big" role="status"><output id="beatScore"></output> <span id="beatWord"></span></p>
+            <div class="meter" aria-hidden="true"><i id="beatBar"></i><b></b></div>
+            <p class="ends" aria-hidden="true"><span>0: no stats at all</span><span>100: the model</span></p>
+            <p id="beatMiss"></p>
+            <p class="more"><button type="button" id="beatShare">Copy a link to challenge someone</button></p>
+            <p class="note" id="beatShared" role="status"></p>
+          </div>
+          <h3 class="later2">Your top 10 players this season</h3>
+          <table id="beatTop"><thead><tr><th scope="col">Player</th><th scope="col">Your rank</th><th scope="col">Model's rank</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+      <p class="note">The test: for every season since 2003-04, your formula rates players on their stats from the season before. Those ratings are then used to predict how many games each team wins. Only the balance between the sliders matters, so doubling them all changes nothing. A formula that fits the past a little better than the model isn't sure to do better next season.</p>
+    </div>
+  </section>
+
   <section class="band" id="players">
     <div class="wrap">
       <h2>Player rankings</h2>
@@ -221,14 +253,14 @@
 <div id="tip" role="tooltip" hidden></div>
 
 <!-- Raise v here and on the stylesheet whenever a file changes, so browsers don't mix old and new copies. -->
-<script src="config.js?v=2"></script>
-<script src="data/history.js?v=2"></script>
-<script src="data/games.js?v=2"></script>
-<script src="data/players.js?v=2"></script>
-<script src="data/snapshot.js?v=2"></script>
-<script src="js/model.js?v=2"></script>
-<script src="js/players.js?v=2"></script>
-<script src="js/live.js?v=2"></script>
-<script src="js/app.js?v=2"></script>
+<script src="config.js?v=3"></script>
+<script src="data/history.js?v=3"></script>
+<script src="data/games.js?v=3"></script>
+<script src="data/players.js?v=3"></script>
+<script src="data/snapshot.js?v=3"></script>
+<script src="js/model.js?v=3"></script>
+<script src="js/players.js?v=3"></script>
+<script src="js/live.js?v=3"></script>
+<script src="js/app.js?v=3"></script>
 </body>
 </html>

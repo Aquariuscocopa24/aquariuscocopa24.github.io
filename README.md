@@ -10,6 +10,7 @@ A live dashboard that ranks every NBA player and team by how many wins their pla
 
 ## What it does
 
+- **Beat the model:** visitors decide how much each stat should count, and the site scores their formula against the model on 689 real team seasons. A link shares any formula as a challenge.
 - **Player rankings:** every player's Winning Factor, split into scoring, passing, rebounding and defense. Search by name, or filter by team and position.
 - **Player pages:** where the wins come from, per-game stats, and every season since 2002-03.
 - **Team pages:** what a team is good at, which players its wins come from, past teams that played the same way, and what-if sliders.
@@ -47,6 +48,10 @@ Win percentage minus .500 is regressed on the four edges with ordinary least squ
 
 These weights describe the players who get the stats as well as the plays themselves. Steals score high partly because players who get them tend to defend well.
 
+## Beat the model
+
+A visitor's weights go through the same test as the model's. Each season is predicted from players' stats the season before, with the scale and baseline fitted on the other seasons. The score is how much of the model's improvement a formula captures: 0 is as good as using no stats, and 100 ties the model. The model can be beaten by a few points, because visitors can tune a formula to these same seasons.
+
 ## Results
 
 - **Team model:** R² of 0.93 and an average miss of 2.6 wins per 82 games, testing each season on a model fitted without it.
@@ -67,7 +72,8 @@ These weights describe the players who get the stats as well as the plays themse
 | File | Purpose |
 |---|---|
 | `js/model.js` | Team regression, validation, ratings and win probability, written without libraries |
-| `js/players.js` | Player rates, weights, validation and the split of team wins |
+| `about.html` | Why the site exists |
+| `js/players.js` | Player rates, weights, validation, the split of team wins and the scoring for "Beat the model" |
 | `js/live.js` | Reads and checks ESPN's live team, player, injury and schedule feeds |
 | `js/app.js` | Charts and page behavior |
 | `scripts/fetch-data.ps1` | Rebuilds the dataset |

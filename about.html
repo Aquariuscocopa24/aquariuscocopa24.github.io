@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About NBA Winning Factor</title>
+<meta name="description" content="Why Cooper Charchut built Winning Factor, a live NBA analytics website that shows how many wins every player and team is worth.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Why I built NBA Winning Factor">
+<meta property="og:description" content="I love sports, and I love stats. So I built my own NBA analytics website.">
+<meta property="og:url" content="https://coopercharchut.github.io/nba-winning-factor/about.html">
+<meta property="og:image" content="https://coopercharchut.github.io/nba-winning-factor/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://coopercharchut.github.io/nba-winning-factor/about.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23e8692a'/%3E%3Cpath d='M1 16h30M16 1v30M5 5.500q8 10.500 0 21M27 5.500q-8 10.500 0 21' stroke='%231b1410' stroke-width='1.800' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css?v=3">
+</head>
+<body>
+
+<header class="band apron">
+  <div class="wrap">
+    <nav aria-label="Site">
+      <a class="brand" href="index.html">Winning Factor</a>
+      <div class="links">
+        <a href="index.html#beat">Beat the model</a>
+        <a href="index.html#players">Players</a>
+        <a href="index.html#rankings">Teams</a>
+        <a href="index.html#matchups">Matchups</a>
+        <a href="index.html#model">How it works</a>
+        <a href="about.html" aria-current="page">About</a>
+      </div>
+    </nav>
+    <div class="about-lead">
+      <h1>Why I built this</h1>
+      <p>I love sports, and I love stats. So I thought, why not build my own NBA analytics website?</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="band">
+    <div class="wrap prose">
+      <h2>The question I wanted to answer</h2>
+      <p>Box scores are easy to find. What I wanted to know is which of those numbers actually help a team win.</p>
+      <p>Points get most of the attention, but a steal, a block or a good pass can decide a game too. So I went looking for the stats that lead to wins, and I called the result the Winning Factor.</p>
+
+      <h2>What I wanted it to be</h2>
+      <dl class="wants">
+        <div><dt>Easy to understand</dt><dd>Everything is measured in wins. You don't need to know any advanced stats to use it.</dd></div>
+        <div><dt>Live</dt><dd>The numbers update after every game, all season long.</dd></div>
+        <div><dt>Honest</dt><dd>It shows how accurate it is and says what it can't see.</dd></div>
+        <div><dt>Open to a challenge</dt><dd>If you think I've got it wrong, you can build your own formula and test it.</dd></div>
+      </dl>
+
+      <h2>What makes it different</h2>
+      <p>Plenty of sites rank NBA players, and stats that measure players in wins have been around for years. Most of them hand you a finished list.</p>
+      <p>Here you can make your own. You decide how much each stat should count, and the site tests your formula on real NBA teams going back to 2003. Then it tells you whether you beat my model.</p>
+      <p><a class="go" href="index.html#beat">Try to beat the model</a></p>
+
+      <h2>Where the numbers come from</h2>
+      <p>The stats come from ESPN. The Winning Factor numbers don't: they're worked out on this site, by a model that learned from 24 seasons which stats lead to wins. You can read <a href="index.html#model">how it works</a> or see <a href="https://github.com/coopercharchut/nba-winning-factor">the code on GitHub</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="band apron">
+  <div class="wrap">
+    <p>Built by Cooper Charchut using ESPN analytics</p>
+    <p>This is an independent project, not affiliated with the NBA or ESPN.</p>
+  </div>
+</footer>
+
+</body>
+</html>
