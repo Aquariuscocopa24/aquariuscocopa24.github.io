@@ -223,6 +223,60 @@
     } else { select(Number(b.dataset.id)); $('team').scrollIntoView(); }
   });
 
+  // ---- Beat the model -------------------------------------------------------
+  // [stat, name, direction, explanation]. Turnovers and fouls count against a player.
+  const DIALS = [
+    ['pts', 'Points', 1, 'any points, however many shots they took'],
+    ['sc', 'Efficient scoring', 1, 'points beyond average on the same shots'],
+    ['reb', 'Rebounds', 1],
+    ['ast', 'Assists', 1],
+    ['stl', 'Steals', 1],
+    ['blk', 'Blocks', 1],
+    ['tov', 'Turnovers', -1, 'count against a player'],
+    ['pf', 'Fouls', -1, 'count against a player'],
+  ];
+  const onDials = (f) => Object.fromEntries(DIALS.map(([k]) => [k, f(k)]));
+  const strongest = Math.max(...DIALS.map(([k]) => Math.abs(playerModel.beta[k])));
+  const PRESETS = [
+    ['Everything equal', onDials(() => 5)],
+    ['Points only', onDials((k) => (k === 'pts' ? 10 : 0))],
+    ['Points, rebounds, assists', onDials((k) => (['pts', 'reb', 'ast'].includes(k) ? 5 : 0))],
+    ['Show the model\'s answer', onDials((k) => Math.round((20 * Math.abs(playerModel.beta[k])) / strongest) / 2)],
+  ];
+  const gradeMix = (mix) => WF_PLAYER.grade(playerModel, onDials((k) => DIALS.find((d) => d[0] === k)[2] * mix[k]));
+  // A shared link carries the eight settings, in order, as ?f=5,0,2.5,...
+  const shared = (() => {
+    const v = (new URLSearchParams(location.search).get('f') || '').split(',').map(Number);
+    return v.length === DIALS.length && v.every((x) => x >= 0 && x <= 10) && v.some((x) => x > 0) ? Object.fromEntries(DIALS.map(([k], i) => [k, Math.round(v[i] * 2) / 2])) : null;
+  })();
+  let mix = shared || { ...PRESETS[0][1] }, best = 0, rival = shared ? gradeMix(shared).score : null;
+  try { best = Number(localStorage.getItem('wf-best')) || 0; } catch { /* private windows may block storage */ }
+
+  $('beatIntro').textContent = `What really wins games? Set how much each stat should count, from 0 to 10. Your formula is then tested on ${playerModel.n} real NBA team seasons and scored against the model.`;
+  $('presets').innerHTML = PRESETS.map(([n], i) => `<button type="button" data-i="${i}">${n}</button>`).join('');
+  $('dials').innerHTML = DIALS.map(([k, n, , more]) => `<div class="slide"><label for="d-${k}"><span>${n}<em id="dv-${k}"></em></span>${more ? `<small>${more}</small>` : ''}</label><input type="range" id="d-${k}" min="0" max="10" step="0.5"></div>`).join('');
+  function drawBeat(moved) {
+    for (const [k] of DIALS) { $('d-' + k).value = mix[k]; $('dv-' + k).textContent = mix[k]; }
+    const { miss, score, beta } = gradeMix(mix), shown = Math.max(0, score);
+    if (moved && shown > best) { best = shown; try { localStorage.setItem('wf-best', best); } catch { /* keep it for this visit only */ } }
+    const empty = DIALS.every(([k]) => !mix[k]), sent = shared && DIALS.every(([k]) => mix[k] === shared[k]);
+    $('beatScore').textContent = $('miniScore').textContent = shown;
+    $('beatWord').textContent = empty ? 'Move a slider to start.' : sent ? 'This is the formula you were sent. Can you beat it?' : score > 100 ? 'You beat the model!' : score === 100 ? 'You tied the model.' : score >= 90 ? 'So close to the model.' : score >= 70 ? 'A strong formula.' : score >= 40 ? 'Getting there.' : 'That misses most of what wins games.';
+    $('beatBar').style.width = `${Math.min(shown, 110) / 1.1}%`;
+    $('beatMiss').textContent = `Your formula misses a team's win total by ${miss.toFixed(2)} on average. The model misses by ${playerModel.best.toFixed(2)}.` +
+      (shared && !sent ? ` The formula you were sent scores ${Math.max(0, rival)}.` : '') + (best ? ` Your best so far is ${best}.` : '');
+    for (const b of $('presets').children) b.setAttribute('aria-pressed', DIALS.every(([k]) => PRESETS[b.dataset.i][1][k] === mix[k]));
+    const mine = S.prepared && !empty ? WF_PLAYER.rate({ beta }, S.prepared, S.teams, coef).sort((a, b) => b.wf - a.wf).slice(0, 10) : [];
+    $('beatTop').tBodies[0].innerHTML = mine.map((p, i) => { const full = playerBy(p.id); return `<tr><td><button type="button" data-id="${p.id}">${esc(full.name)}</button></td><td>${i + 1}</td><td>${full.rank}</td></tr>`; }).join('') || `<tr><td colspan="3">${empty ? 'Give at least one stat some weight to rank the players.' : 'Player stats aren\'t available right now.'}</td></tr>`;
+  }
+  $('dials').addEventListener('input', (e) => { mix = { ...mix, [e.target.id.slice(2)]: Number(e.target.value) }; $('beatShared').textContent = ''; drawBeat(true); });
+  $('presets').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; mix = { ...PRESETS[b.dataset.i][1] }; $('beatShared').textContent = ''; drawBeat(false); });
+  $('beatTop').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) openPlayer(Number(b.dataset.id)); });
+  $('beatShare').addEventListener('click', async () => {
+    const url = new URL(location.href); url.search = '?f=' + DIALS.map(([k]) => mix[k]).join(','); url.hash = 'beat';
+    try { await navigator.clipboard.writeText(url.href); $('beatShared').textContent = 'Link copied. Whoever opens it sees your formula and can try to beat it.'; } catch { $('beatShared').textContent = `Copy this link: ${url.href}`; }
+  });
+
   // ---- Players --------------------------------------------------------------
   const PCOLS = [
     ['name', 'Player', (p) => p.name, 1],
@@ -504,7 +558,8 @@
     S.teams = WF.prepare(WF.toObjects(data)).map((t) => WF.rate(coef, t)).sort((a, b) => b.wf - a.wf);
     const season = S.teams[0].season, saved = WF_SNAPSHOT.players, table = data.players || (saved.rows[0][0] === season ? saved : null);
     S.oldPlayers = data.live && table === saved ? new Date(WF_SNAPSHOT.taken).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : '';
-    S.players = !table ? [] : WF_PLAYER.rate(playerModel, WF_PLAYER.prepare(WF.toObjects(table), S.teams), S.teams, coef)
+    S.prepared = table ? WF_PLAYER.prepare(WF.toObjects(table), S.teams) : null;
+    S.players = !table ? [] : WF_PLAYER.rate(playerModel, S.prepared, S.teams, coef)
       .map((p) => ({ ...p, name: table.names[p.id][0], pos: table.names[p.id][1] })).sort((a, b) => b.wf - a.wf);
     S.players.forEach((p, i) => { p.rank = i + 1; });
     if (!S.pickedPlayer || !playerBy(S.pl)) S.pl = S.players.length ? S.players[0].id : null;
@@ -515,7 +570,7 @@
     $('pTeam').innerHTML = '<option value="0">All teams</option>' + options; $('pTeam').value = S.pTeam;
     $('playerList').innerHTML = S.players.map((p) => `<option value="${esc(p.name)}">`).join('');
     showStatus();
-    drawHero(); drawPlayers(); drawPlayer(); drawTable(); drawTeam(); drawVersus(); drawSlate();
+    drawHero(); drawBeat(false); drawPlayers(); drawPlayer(); drawTable(); drawTeam(); drawVersus(); drawSlate();
   }
   function showStatus() {
     const when = new Date(S.data.taken), count = S.teams.reduce((s, t) => s + t.gp, 0) / 2;
@@ -555,6 +610,7 @@
   segmented('side', [['net', 'Both'], ['offense', 'Offense'], ['defense', 'Defense']], 'side', drawTable);
   use({ ...WF_SNAPSHOT, live: false });
   drawModel();
+  if (shared) window.addEventListener('load', () => $('beat').scrollIntoView({ behavior: 'instant' }));
   refresh();
   setInterval(refresh, EVERY);
   document.addEventListener('visibilitychange', refresh);
