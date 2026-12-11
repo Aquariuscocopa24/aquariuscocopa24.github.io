@@ -11,7 +11,7 @@ A live dashboard that ranks all 30 NBA teams by the stats that win games. It tur
 - **Court chart and rankings:** wins each team gains or loses from each factor, on offense and defense, against a league-average team.
 - **Team pages:** a breakdown of eight parts with league ranks, every season since 2002-03, the most similar past teams, and what-if sliders.
 - **Matchup predictor:** win probability for any two teams, plus the day's games.
-- **Live data:** stats load in the visitor's browser, so there is no server to run or pay for. If the feed is down, the site uses a saved copy and says so.
+- **Live data:** stats load in the visitor's browser and refresh every five minutes while the page is open, so each game counts as soon as the feed has it. There is no server to run or pay for. If the feed is down, the site uses a saved copy and says so.
 
 ## The model
 
