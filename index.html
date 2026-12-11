@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NBA Winning Factor</title>
-<meta name="claude:search" content="An NBA analytics dashboard that ranks all 30 teams by Winning Factor, the number of wins their shooting, turnovers, rebounding and free throws are worth. People read a court-shaped chart, sort the rankings, open a team, try what-if changes and compare two teams. Also known as a Four Factors dashboard, team power rankings or win model.">
-<meta name="description" content="NBA teams ranked by the stats that win games. A regression on 24 seasons turns shooting, turnovers, rebounding and free throws into expected wins.">
+<meta name="claude:search" content="An NBA analytics dashboard that ranks every player and all 30 teams by Winning Factor, the number of wins their play is worth over a season. People search for a player, see where the wins come from, open a team and its roster, and compare two teams with injuries counted. Also known as a player impact metric, team power rankings or win model.">
+<meta name="description" content="Every NBA player and team ranked by how many wins their play is worth. Live stats, injuries and matchup odds. Built by Cooper Charchut using ESPN analytics.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="NBA Winning Factor">
-<meta property="og:description" content="NBA teams ranked by the stats that win games, using a model fitted to 24 seasons.">
+<meta property="og:description" content="Every NBA player and team ranked by how many wins their play is worth, updated after every game.">
 <meta property="og:url" content="https://coopercharchut.github.io/nba-winning-factor/">
 <meta property="og:image" content="https://coopercharchut.github.io/nba-winning-factor/preview.png">
-<meta property="og:image:width" content="1320">
-<meta property="og:image:height" content="690">
+<meta property="og:image:width" content="1400">
+<meta property="og:image:height" content="733">
 <meta property="og:image:alt" content="Every NBA team plotted on a basketball court by wins added on offense and defense">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://coopercharchut.github.io/nba-winning-factor/">
@@ -29,21 +29,22 @@
     <nav aria-label="Sections">
       <a class="brand" href="#top">Winning Factor</a>
       <div class="links scroll">
-        <a href="#rankings">Rankings</a>
-        <a href="#team">Teams</a>
+        <a href="#players">Players</a>
+        <a href="#rankings">Teams</a>
         <a href="#matchups">Matchups</a>
-        <a href="#model">The model</a>
+        <a href="#model">How it works</a>
       </div>
       <p id="status" role="status">Loading stats</p>
     </nav>
     <div class="hero" id="top">
       <div class="lead">
         <h1 id="headline">Which NBA teams play winning basketball?</h1>
-        <p>Winning Factor converts a team's shooting, turnovers, rebounding and free throws into the wins they are worth over 82 games.</p>
+        <p>Winning Factor turns box-score stats into wins. It shows how many games a team would win in a full season, and how many of those wins come from each player.</p>
+        <p class="by">Built by Cooper Charchut using ESPN analytics</p>
         <dl id="facts"></dl>
       </div>
       <figure class="court">
-        <figcaption>Wins added by offense and defense, compared with an average team</figcaption>
+        <figcaption>Each dot is a team. The closer to the top right, the better. Select one to open it.</figcaption>
         <svg id="court" role="group" aria-label="All 30 teams plotted on a basketball court by wins added on offense and on defense"></svg>
       </figure>
     </div>
@@ -51,16 +52,63 @@
 </header>
 
 <main>
+  <section class="band" id="players">
+    <div class="wrap">
+      <h2>Player rankings</h2>
+      <p class="intro">A player's Winning Factor is how many of the team's wins in a full season come from that player. Add up a roster and you get the team's number.</p>
+      <dl class="scale">
+        <div><dt>15 or more</dt><dd>MVP level, about 5 players a season</dd></div>
+        <div><dt>10 or more</dt><dd>Star, about 20 players a season</dd></div>
+        <div><dt>Around 5</dt><dd>Typical starter</dd></div>
+        <div><dt>2 or less</dt><dd>Bench player</dd></div>
+      </dl>
+      <div class="controls">
+        <label class="pick">Find a player <input type="search" id="pSearch" placeholder="Type a name" autocomplete="off"></label>
+        <label class="pick">Team <select id="pTeam"></select></label>
+        <fieldset><legend>Position</legend><div class="seg" id="pPos"></div></fieldset>
+      </div>
+      <p class="note">The colored columns are wins: blue adds wins and red costs wins, compared with an average player. Minutes, points, rebounds and assists are per game. Select a column to sort, or a player to see more.</p>
+      <div class="scroll"><table id="pTable" class="ranks"><thead></thead><tbody></tbody></table></div>
+      <p class="note" id="pNote" role="status"></p>
+      <p class="more"><button type="button" id="pMore">Show more players</button></p>
+    </div>
+  </section>
+
+  <section class="band tint" id="player">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="playerTitle">Player breakdown</h2>
+        <label class="pick">Player <input id="playerPick" list="playerList" autocomplete="off"><datalist id="playerList"></datalist></label>
+      </div>
+      <p class="intro" id="playerIntro"></p>
+      <div class="two">
+        <div>
+          <h3>Where the wins come from</h3>
+          <div id="pParts"></div>
+        </div>
+        <div>
+          <h3>Per game this season</h3>
+          <dl class="tiles" id="pTiles"></dl>
+          <figure>
+            <h3 id="careerTitle">Winning Factor by season</h3>
+            <svg id="career" role="img"></svg>
+            <p class="note" id="careerNote"></p>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="band" id="rankings">
     <div class="wrap">
       <h2>Team rankings</h2>
-      <p class="intro">Each cell is the wins a team gains or loses from that part of the game, against a league-average team. Select a column to sort, or a team to open it.</p>
+      <p class="intro">A team's Winning Factor is how many games it would win out of 82 if it keeps playing this way. 41 is average. Select a column to sort, or a team to open it.</p>
       <div class="controls">
         <fieldset><legend>Conference</legend><div class="seg" id="conf"></div></fieldset>
-        <fieldset><legend>End of the floor</legend><div class="seg" id="side"></div></fieldset>
+        <fieldset><legend>Show</legend><div class="seg" id="side"></div></fieldset>
       </div>
-      <div class="scroll"><table id="table"><thead></thead><tbody></tbody></table></div>
-      <p class="note">Winning Factor is expected wins per 82 games; 41 is average. "Vs. record" is actual wins minus the wins the stats support so far, so a plus means the record is better than the play behind it.</p>
+      <div class="scroll"><table id="table" class="ranks"><thead></thead><tbody></tbody></table></div>
+      <p class="note">The colored columns are wins: blue adds wins and red costs wins, compared with an average team. Luck is how many more games a team has won than its stats suggest.</p>
     </div>
   </section>
 
@@ -75,7 +123,14 @@
         <div>
           <h3>Where the wins come from</h3>
           <div id="parts"></div>
+          <p class="note">Ranks are out of 30 teams. In shooting, a three counts as one and a half makes.</p>
         </div>
+        <div>
+          <h3>Who the wins come from</h3>
+          <div id="roster"></div>
+        </div>
+      </div>
+      <div class="two flip">
         <div>
           <h3>What if they improved?</h3>
           <div id="whatif">
@@ -84,33 +139,29 @@
             <button type="button" id="wiReset">Reset</button>
           </div>
         </div>
-      </div>
-      <div class="two">
         <figure>
           <h3 id="trendTitle">Season by season</h3>
           <ul class="key"><li><i class="k1"></i>Winning Factor</li><li><i class="k2"></i>Actual wins</li></ul>
           <svg id="trend" role="img"></svg>
-          <p class="note">All seasons are scaled to 82 games. The last point is the season in the rankings above.</p>
+          <p class="note">Shorter seasons are scaled up to 82 games. The last point is this season at its current pace.</p>
         </figure>
-        <div>
-          <h3>Closest matches since 2002-03</h3>
-          <ol id="comps"></ol>
-          <p class="note">Past teams whose eight parts, offense and defense for each factor, look most like this one.</p>
-        </div>
       </div>
+      <h3 class="later">Past teams that played most like this one</h3>
+      <ol id="comps"></ol>
     </div>
   </section>
 
   <section class="band" id="matchups">
     <div class="wrap">
       <h2>Matchup predictor</h2>
-      <p class="intro">The gap in Winning Factor, plus home court, gives each team's chance of winning. It doesn't know about injuries, rest or trades.</p>
+      <p class="intro">Pick two teams to see who is more likely to win. The better Winning Factor, playing at home and missing players all count.</p>
       <div class="two">
         <div>
           <div class="controls">
             <label class="pick">Away team <select id="away"></select></label>
             <label class="pick">Home team <select id="home"></select></label>
             <label class="check"><input type="checkbox" id="neutral"> Neutral floor</label>
+            <label class="check"><input type="checkbox" id="useOut" checked> Count injuries</label>
           </div>
           <div id="versus" aria-live="polite"></div>
         </div>
@@ -124,41 +175,45 @@
 
   <section class="band tint" id="model">
     <div class="wrap">
-      <h2>How the model works</h2>
-      <p class="intro" id="modelIntro"></p>
+      <h2>How it works</h2>
+      <ol class="steps" id="steps"></ol>
+      <h3 class="later">How well it works</h3>
       <dl class="stats" id="stats"></dl>
       <div class="two">
         <div>
-          <h3>What a strong edge in each factor is worth</h3>
+          <h3>What wins games for a team</h3>
           <div id="weights"></div>
-          <p class="note">Wins per 82 games from being one standard deviation better than opponents, which is roughly a top-five mark in the league.</p>
+          <p class="note">The big number is the wins a team gains in a season by being clearly better than its opponents at each one, about top five in the league.</p>
         </div>
+        <div>
+          <h3>What one more per game is worth for a player</h3>
+          <div id="pWeights"></div>
+          <p class="note">Wins over a season. Steals and blocks score high because players who get them usually defend well in ways the box score doesn't show.</p>
+        </div>
+      </div>
+      <div class="two">
         <figure>
           <h3>Predicted and actual wins, every team since 2002-03</h3>
           <svg id="fit" role="img" aria-label="Scatter chart of predicted wins against actual wins"></svg>
-          <p class="note">Each season is predicted by a model that was fitted without it. Dots on the line are exact.</p>
+          <p class="note">Each dot is one team in one season. The closer to the line, the better the prediction. The model never saw the season it was predicting.</p>
         </figure>
-      </div>
-      <div class="two">
         <div>
           <h3>When it says 70%, does it happen?</h3>
-          <table id="calib"><thead><tr><th scope="col">Predicted home win chance</th><th scope="col">Games</th><th scope="col">Average prediction</th><th scope="col">Home team won</th></tr></thead><tbody></tbody></table>
+          <table id="calib"><thead><tr><th scope="col">Home team's chance</th><th scope="col">Games</th><th scope="col">Model said</th><th scope="col">They won</th></tr></thead><tbody></tbody></table>
           <p class="note" id="calibNote"></p>
         </div>
-        <div>
-          <h3>What it can't tell you</h3>
-          <ul class="limits" id="limits"></ul>
-        </div>
       </div>
-      <p class="actions"><button type="button" id="csv">Download the dataset (CSV)</button></p>
+      <h3 class="later">What it can't tell you</h3>
+      <ul class="limits" id="limits"></ul>
+      <p class="actions" id="csv"><button type="button" data-set="players">Download player data (CSV)</button> <button type="button" data-set="teams">Download team data (CSV)</button></p>
     </div>
   </section>
 </main>
 
 <footer class="band apron">
   <div class="wrap">
-    <p id="author" hidden></p>
-    <p>Stats come from ESPN's public feed. The Four Factors were introduced by Dean Oliver in <cite>Basketball on Paper</cite>. This is an independent project, not affiliated with the NBA or ESPN.</p>
+    <p id="author">Built by Cooper Charchut using ESPN analytics</p>
+    <p>Stats, schedules and injuries come from ESPN's public feeds. The four team factors come from Dean Oliver's book <cite>Basketball on Paper</cite>. This is an independent project, not affiliated with the NBA or ESPN.</p>
   </div>
 </footer>
 
@@ -167,8 +222,10 @@
 <script src="config.js"></script>
 <script src="data/history.js"></script>
 <script src="data/games.js"></script>
+<script src="data/players.js"></script>
 <script src="data/snapshot.js"></script>
 <script src="js/model.js"></script>
+<script src="js/players.js"></script>
 <script src="js/live.js"></script>
 <script src="js/app.js"></script>
 </body>

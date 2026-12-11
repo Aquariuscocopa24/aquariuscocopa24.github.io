@@ -12,7 +12,9 @@
 <script src="data/history.js"></script>
 <script src="data/snapshot.js"></script>
 <script src="data/games.js"></script>
+<script src="data/players.js"></script>
 <script src="js/model.js"></script>
+<script src="js/players.js"></script>
 <script>
 {
   const results = [];
@@ -45,6 +47,27 @@
   });
   test('Win probabilities are symmetric on a neutral floor', () => {
     const m = { homeEdge: 0.3, slope: 0.05 }; near(WF.winProb(m, 10, 0) + WF.winProb(m, -10, 0), 1); near(WF.winProb(m, 0, 0), 0.5);
+  });
+  const all = [...hist, ...now], people = WF_PLAYER.prepare([...WF.toObjects(WF_PLAYERS), ...WF.toObjects(WF_SNAPSHOT.players)], all);
+  const old = people.filter((p) => p.season < now[0].season), learned = WF_PLAYER.learn(old, hist, coef), rated = WF_PLAYER.rate(learned, people, all, coef);
+  test('Player rates match a hand calculation', () => {
+    // 24 of 48 minutes on a team with 100 possessions is 50 possessions on the floor.
+    const r = WF_PLAYER.rates({ min: 24, pts: 15, fga: 10, fta: 0, tov: 1, reb: 5, ast: 4, stl: 1, blk: 1, pf: 2 }, { gp: 1, fga: 95, fta: 0, tov: 15, orb: 10 }, { pointsPerShot: 1.1, tov: 10, reb: 50, ast: 25, stl: 10, blk: 5, pf: 20 });
+    near(r.sc, 8); near(r.tov, 0); near(r.reb, 0); near(r.ast, 3); near(r.stl, 0); near(r.blk, 1); near(r.pf, 0);
+  });
+  test('Every roster adds up to its team Winning Factor, in all 24 seasons and this one', () => {
+    const sum = {}; for (const p of rated) sum[p.season + '-' + p.team] = (sum[p.season + '-' + p.team] || 0) + p.wf;
+    for (const t of all) near(sum[t.season + '-' + t.id], 82 * WF.expectedPct(coef, t), 1e-6);
+  });
+  test('Scoring, rebounds, assists, steals and blocks help; turnovers and fouls hurt', () => {
+    for (const k of WF_PLAYER.STATS) if ((learned.beta[k] > 0) !== !['tov', 'pf'].includes(k)) throw new Error(k + ' is ' + learned.beta[k]);
+  });
+  test('Player stats predict the next season better than last season\'s record does', () => { if (!(learned.miss < learned.recordMiss)) throw new Error(learned.miss + ' against ' + learned.recordMiss); });
+  test('Nobody missing leaves a team unchanged; losing the best player makes it worse', () => {
+    for (const t of now) {
+      const roster = rated.filter((p) => p.season === t.season && p.team === t.id), wf = 82 * WF.expectedPct(coef, t), best = roster.reduce((a, b) => (b.wf - b.minutes > a.wf - a.minutes ? b : a));
+      near(WF_PLAYER.without(wf, roster, new Set()), wf); if (!(WF_PLAYER.without(wf, roster, new Set([best.id])) < wf)) throw new Error(t.abbr);
+    }
   });
   document.getElementById('sum').textContent = `${results.filter((r) => r[0]).length} of ${results.length} tests pass`;
   for (const [ok, name] of results) { const li = document.createElement('li'); li.textContent = (ok ? 'Pass: ' : 'Fail: ') + name; if (!ok) li.className = 'fail'; document.getElementById('out').append(li); }
