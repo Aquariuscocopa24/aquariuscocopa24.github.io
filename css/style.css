@@ -50,7 +50,8 @@ nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 26px; padding-
 nav a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; font-weight: 500; flex: none; }
 nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .brand { font: 700 26px/1 var(--head); }
-.links { display: flex; gap: 22px; }
+.links { display: flex; flex-wrap: wrap; gap: 0 22px; }
+nav a[aria-current] { text-decoration: underline; text-underline-offset: 5px; }
 #status { margin-left: auto; font-size: 14px; color: var(--on-apron-soft); }
 .hero { display: grid; gap: 28px 44px; padding-top: clamp(12px, 2vw, 28px); }
 .lead > p { margin-top: 14px; color: var(--on-apron-soft); max-width: 56ch; }
@@ -121,6 +122,35 @@ td { text-align: right; padding: 4px 10px; height: 46px; border-bottom: 1px soli
 #pTable tr.on .who { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--ball); text-underline-offset: 4px; margin-bottom: 4px; }
 .more { margin-top: 12px; }
 @media (max-width: 640px) { #pTable { min-width: 940px; } #pTable .t { width: 172px; } #pTable .rank { width: 1.8em; } }
+
+/* Beat the model */
+.cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 28px; margin-top: 24px; padding-top: 20px; border-top: 1px solid rgb(255 255 255 / .28); }
+.cta p { flex: 1 1 300px; color: var(--on-apron-soft); } .cta strong { display: block; font: 700 24px/1.15 var(--head); color: #fff; }
+.go { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 8px; background: #fff; color: #1c429f; font-weight: 600; text-decoration: none; }
+.go:hover { text-decoration: underline; text-underline-offset: 4px; }
+main .go { background: var(--ink); color: var(--bg); }
+.seg-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.seg-row button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.slide small { display: block; font-size: 14px; color: var(--soft); }
+.result { margin-top: -4px; }
+/* On narrow screens the score sits far below the sliders, so a copy stays in view while they move. */
+.mini { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 12px; padding: 8px 16px; border-radius: 8px 8px 0 0; background: var(--ink); color: var(--bg); }
+.mini b { margin-left: 6px; font: 700 28px/1.1 var(--head); vertical-align: -3px; }
+@media (min-width: 900px) { .mini { display: none; } }
+.meter { position: relative; height: 16px; background: var(--mid); border-radius: 4px; }
+.meter i { position: absolute; inset: 0 auto 0 0; background: var(--s1); border-radius: 4px; }
+.meter b { position: absolute; left: calc(100% / 1.1); top: -5px; bottom: -5px; width: 2px; background: var(--ink); }
+.ends { display: flex; justify-content: space-between; gap: 16px; margin: 8px 0 16px; font-size: 14px; color: var(--soft); }
+.later2 { margin-top: 36px; margin-bottom: 4px; }
+#beatTop th:first-child, #beatTop td:first-child { text-align: left; padding-left: 0; }
+#beatTop td { height: 44px; padding-block: 0; } #beatTop button { border: 0; background: none; padding: 0; font-weight: 600; text-align: left; }
+#beatTop button:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* About page */
+.prose { max-width: 66ch; } .prose > p + p { margin-top: 14px; } .prose h2 { margin: 52px 0 14px; } .prose h2:first-child { margin-top: 0; }
+.prose a:not(.go) { color: inherit; text-underline-offset: 3px; } .prose .go { margin-top: 22px; }
+.about-lead { padding-block: clamp(16px, 4vw, 48px) clamp(12px, 3vw, 32px); } .about-lead p { margin-top: 16px; font-size: 20px; max-width: 46ch; color: var(--on-apron-soft); }
+.wants > div { padding-block: 14px; border-top: 1px solid var(--line); } .wants dt { font: 700 24px/1.15 var(--head); } .wants dd { margin-top: 4px; }
 
 /* Player section */
 .scale { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 28px; margin-top: 24px; }
