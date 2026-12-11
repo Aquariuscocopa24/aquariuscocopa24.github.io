@@ -2,5 +2,5 @@
 window.WF_CONFIG = {
   name: 'Cooper Charchut',
   linkedin: '',  // full link to your LinkedIn profile
-  github: 'https://github.com/coopercharchut/nba-winning-factor',
+  github: 'https://github.com/winning-factor/winning-factor.github.io',
 };

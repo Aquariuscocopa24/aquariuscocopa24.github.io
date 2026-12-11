@@ -1,6 +1,6 @@
 # NBA Winning Factor
 
-**[See it live](https://coopercharchut.github.io/nba-winning-factor/)**
+**[See it live](https://winning-factor.github.io/)**
 
 Built by Cooper Charchut using ESPN analytics.
 
