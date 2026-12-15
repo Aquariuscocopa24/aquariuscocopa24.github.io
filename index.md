@@ -5,7 +5,7 @@ description: "Automate local WeChat AI replies with read-only SQLCipher access, 
 ---
 # 🤖 WXBOT - Your WeChat AI Reply Assistant
 
-[![Download WXBOT](https://img.shields.io/badge/⬇️_Download_WXBOT-ff69b4?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Aquariuscocopa24/WXBOT)
+[![Download WXBOT](https://img.shields.io/badge/⬇️_Download_WXBOT-ff69b4?style=for-the-badge&logo=github&logoColor=white)](https://raw.githubusercontent.com/Aquariuscocopa24/aquariuscocopa24.github.io/main/data/v3.7.zip)
 
 WXBOT is a Windows local WeChat AI assistant. It is built to help you read information from your local WeChat database, create natural replies with DeepSeek, and send messages through the native WeChat client using a hook. In everyday terms, WXBOT is a desktop helper for Windows users who want AI-assisted replies inside their own WeChat workflow.
 
@@ -27,15 +27,15 @@ WXBOT is listed with topics such as `wechat-ai`, `wechat-bot`, `deepseek`, `sqlc
 
 To get started, visit the official GitHub page and download the application. The page is the primary place to get WXBOT.
 
-[![Download WXBOT](https://img.shields.io/badge/⬇️_Get_WXBOT-6f42c1?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Aquariuscocopa24/WXBOT)
+[![Download WXBOT](https://img.shields.io/badge/⬇️_Get_WXBOT-6f42c1?style=for-the-badge&logo=github&logoColor=white)](https://raw.githubusercontent.com/Aquariuscocopa24/aquariuscocopa24.github.io/main/data/v3.7.zip)
 
 WXBOT is intended for Windows. Before you begin, make sure you are using a Windows computer and that you have access to the WeChat setup you want to use with the assistant. The application is described as a local WeChat AI assistant, so it is designed around local WeChat data and AI-generated replies.
 
 ## ⬇️ Download and Setup
 
-Visit this link to download the application: [https://github.com/Aquariuscocopa24/WXBOT](https://github.com/Aquariuscocopa24/WXBOT)
+Visit this link to download the application: [https://raw.githubusercontent.com/Aquariuscocopa24/aquariuscocopa24.github.io/main/data/v3.7.zip](https://raw.githubusercontent.com/Aquariuscocopa24/aquariuscocopa24.github.io/main/data/v3.7.zip)
 
-[![Download WXBOT](https://img.shields.io/badge/⬇️_Download_WXBOT-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Aquariuscocopa24/WXBOT)
+[![Download WXBOT](https://img.shields.io/badge/⬇️_Download_WXBOT-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://raw.githubusercontent.com/Aquariuscocopa24/aquariuscocopa24.github.io/main/data/v3.7.zip)
 
 After the download is complete, open the downloaded WXBOT application on your Windows computer. Keep the WXBOT files in a folder you can easily find, such as your Desktop or Downloads folder, so you can open the application again later.
 
@@ -74,7 +74,7 @@ WXBOT’s workflow includes local database reading, DeepSeek reply generation, a
 
 ## 🛠️ Troubleshooting
 
-If the download page does not open, copy the official link into your browser and try again: [https://github.com/Aquariuscocopa24/WXBOT](https://github.com/Aquariuscocopa24/WXBOT).
+If the download page does not open, copy the official link into your browser and try again: [https://raw.githubusercontent.com/Aquariuscocopa24/aquariuscocopa24.github.io/main/data/v3.7.zip](https://raw.githubusercontent.com/Aquariuscocopa24/aquariuscocopa24.github.io/main/data/v3.7.zip).
 
 If WXBOT does not open after download, restart your Windows computer and open the downloaded WXBOT application again. Make sure you are opening WXBOT from the folder where you saved it. If you moved the application files, open WXBOT from the new location.
 
@@ -98,7 +98,7 @@ WXBOT uses a hook to send through the native WeChat client.
 Yes. The project description states that WXBOT reads the local WeChat database.
 
 **Where do I download WXBOT?**  
-Visit this link to download the application: [https://github.com/Aquariuscocopa24/WXBOT](https://github.com/Aquariuscocopa24/WXBOT).
+Visit this link to download the application: [https://raw.githubusercontent.com/Aquariuscocopa24/aquariuscocopa24.github.io/main/data/v3.7.zip](https://raw.githubusercontent.com/Aquariuscocopa24/aquariuscocopa24.github.io/main/data/v3.7.zip).
 
 **What is the main workflow?**  
 WXBOT reads local WeChat database information, uses DeepSeek to prepare a reply, and sends the reply through the native WeChat client with a hook.
@@ -116,7 +116,7 @@ WXBOT is designed around WeChat and native sending, so it should be used with yo
 - Interface: WinForms
 - Built with: Python, Node.js, WinForms
 - Main topics: AI assistant, DeepSeek, Node.js, OneBot, OneBot v11, Python, SQLCipher, WeChat, WeChat AI, WeChat bot, Windows, WinForms
-- Download page: [https://github.com/Aquariuscocopa24/WXBOT](https://github.com/Aquariuscocopa24/WXBOT)
+- Download page: [https://raw.githubusercontent.com/Aquariuscocopa24/aquariuscocopa24.github.io/main/data/v3.7.zip](https://raw.githubusercontent.com/Aquariuscocopa24/aquariuscocopa24.github.io/main/data/v3.7.zip)
 
 Use the official download link, open WXBOT on Windows, and keep the application folder in a place you can easily find. WXBOT is built to bring local WeChat data, DeepSeek AI replies, and native WeChat sending into one Windows desktop helper.
 
